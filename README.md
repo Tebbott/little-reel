@@ -3,18 +3,18 @@
 A private, local home for your child's videos and photos: a timeline by month and age, highlights, favourites,
 and highlight reels with transitions and music. Everything runs on your own computer. Nothing is uploaded.
 
-## Set up (Windows)
+## Install on Windows (one step)
 
-1. Install the three free tools. Open **Terminal** and run each line:
+Press the Start button, type **PowerShell**, open it, paste this line and press Enter:
 
-       winget install OpenJS.NodeJS.LTS
-       winget install Python.Python.3.13
-       winget install Gyan.FFmpeg
+    irm https://raw.githubusercontent.com/Tebbott/little-reel/main/get.ps1 | iex
 
-   Then close the window.
-2. On this page press **Code > Download ZIP**, and unzip it somewhere permanent.
-3. Double-click **install.bat** and answer the questions. You can drag folders onto the window.
-4. Double-click **start.bat**.
+It installs the free tools it needs (Node, Python, FFmpeg) if you do not have them, asks for your child's name,
+birth date and media folders, and puts a **Little Reel** shortcut on your desktop. Say yes if Windows asks for
+permission. Run the same line again any time to update; your settings are kept.
+
+Prefer not to paste commands? Download **[Install Little Reel.cmd](https://github.com/Tebbott/little-reel/releases/latest/download/Install-Little-Reel.cmd)**
+and double-click it. Windows may warn about a downloaded file: choose **More info > Run anyway**.
 
 ## Set up (Mac, not yet tested)
 

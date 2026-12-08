@@ -19,7 +19,29 @@ def fetch(url, dest):
     part.replace(dest)
 
 
+def pick_folder(title, default):
+    """A normal folder window; None if there is no desktop to show it on."""
+    try:
+        from tkinter import Tk, filedialog
+        root = Tk()
+        root.withdraw()
+        root.attributes('-topmost', True)
+        chosen = filedialog.askdirectory(title=title, initialdir=default or str(Path.home()), mustexist=True)
+        root.destroy()
+        return str(Path(chosen)) if chosen else ''
+    except Exception:
+        return None
+
+
 def ask(question, default='', folder=False, required=False):
+    while folder and sys.stdin.isatty():
+        print(f'{question}: choose it in the window that opens{"" if required else " (Cancel to skip)"}.')
+        chosen = pick_folder(question, default)
+        if chosen is None:
+            break  # no window available: type it instead
+        if chosen or not required:
+            print('  ' + (chosen or 'skipped'))
+            return chosen or default
     while True:
         answer = input(f'{question}{f" [{default}]" if default else ""}: ').strip().strip('"\'') or default
         if not answer and not required:
