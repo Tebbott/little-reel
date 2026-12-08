@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{child}} · Little Reel</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%23e8715a'/%3E%3Cpath d='M12 9.5v13l11-6.5z' fill='white'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-child="{{child}}" data-parent="{{parent}}">
+<a class="skip" href="#library">Skip to videos</a>
+
+<aside class="side">
+  <div class="brand">
+    <span class="logo" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z" fill="currentColor" stroke="none"/></svg></span>
+    <h1>{{child}}</h1>
+  </div>
+  <button class="btn primary new" id="newReel" type="button">+ New reel</button>
+  <nav class="tabs" id="tabs" aria-label="Sections">
+    <button type="button" data-tab="all" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 11 9-7 9 7v9H3z"/></svg>Home</button>
+    <button type="button" data-tab="highlights"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 2.7 5.7 6.3.8-4.6 4.3 1.2 6.2L12 17l-5.6 3 1.2-6.2L3 9.5l6.3-.8z"/></svg>Highlights</button>
+    <button type="button" data-tab="favourites"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-8-5-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 6-8 11-8 11z"/></svg>Favourites</button>
+    <button type="button" data-tab="photos"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18v14H3zM3 16l5-5 4 4 3-3 6 6M15.5 9h.01"/></svg>Photos</button>
+    <button type="button" data-tab="reels"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18v14H3zM8 5v14M16 5v14M3 12h18"/></svg>Reels</button>
+  </nav>
+  <div class="side-card">
+    <strong id="sideCount">…</strong> videos
+    <p id="summary" class="summary" aria-live="polite">Loading…</p>
+  </div>
+</aside>
+
+<main id="library" tabindex="-1">
+  <div class="toolbar" id="tools">
+    <div class="years" id="years" role="group" aria-label="Jump to year"></div>
+    <button class="btn" id="sortBtn" type="button" aria-label="Sort order">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16m0 0-3-3m3 3 3-3M17 20V4m0 0-3 3m3-3 3 3"/></svg>
+      <span id="sortLabel">Oldest first</span>
+    </button>
+  </div>
+  <section id="home">
+    <div class="hero" id="hero">
+      <h2 id="greeting">Hello</h2>
+      <p id="heroSub"></p>
+    </div>
+    <h2 class="section-title">Quick create</h2>
+    <div class="quick" id="quick">
+      <button type="button" data-reel="highlights" data-min="3"><i>▶</i><b>3-minute reel</b><span>Best moments</span></button>
+      <button type="button" data-reel="highlights" data-min="10"><i>◆</i><b>{{child}}'s journey</b><span>About 10 minutes</span></button>
+      <button type="button" data-reel="favourites" data-min="3"><i>♥</i><b>Favourites reel</b><span>Your picks</span></button>
+      <button type="button" id="randomBtn"><i>⤮</i><b>Surprise me</b><span>Random video</span></button>
+    </div>
+    <dl class="stats" id="stats"></dl>
+  </section>
+  <div id="continue" class="continue" hidden></div>
+  <section id="reels" class="reels" hidden>
+    <form id="reelForm" class="reel-form">
+      <h2>Make a highlight reel</h2>
+      <label>Clips from
+        <select name="source"><option value="highlights">Best moments (automatic)</option><option value="favourites">My favourites</option></select></label>
+      <label>Length
+        <select name="minutes"><option value="1">About 1 minute</option><option value="3" selected>About 3 minutes</option><option value="5">About 5 minutes</option><option value="10">About 10 minutes</option><option value="20">About 20 minutes</option></select></label>
+      <label>Music <select name="music" id="musicSelect"></select></label>
+      <label>Opening title <input name="title" value="{{child}}" maxlength="60"></label>
+      <button class="btn primary" id="makeBtn" type="submit">Make reel</button>
+      <progress id="reelProgress" max="100" value="0" hidden></progress>
+      <p id="reelStatus" role="status"></p>
+    </form>
+    <div id="reelList" class="reel-list"></div>
+  </section>
+  <section id="photos" hidden>
+    <div class="photo-filter" id="photoFilter" role="group" aria-label="Which photos">
+      <button class="btn" type="button" data-f="all" aria-pressed="true">All</button>
+      <button class="btn" type="button" data-f="highlight" aria-pressed="false">Best</button>
+      <button class="btn" type="button" data-f="fav" aria-pressed="false">Favourites</button>
+    </div>
+    <div id="photoGroups"></div>
+    <p id="photoEmpty" class="empty" hidden>No photos here yet.</p>
+  </section>
+  <dialog id="lightbox" aria-label="Photo">
+    <img id="lbImg" alt="">
+    <div class="lb-bar">
+      <button class="btn" type="button" id="lbPrev" aria-label="Previous photo">‹</button>
+      <span id="lbDate"></span>
+      <button class="btn" type="button" id="lbFav" aria-pressed="false">♥ Favourite</button>
+      <button class="btn" type="button" id="lbNot">Not {{child}}</button>
+      <button class="btn" type="button" id="lbNext" aria-label="Next photo">›</button>
+      <button class="btn" type="button" id="lbClose">Close</button>
+    </div>
+  </dialog>
+  <div id="groups"></div>
+  <p id="empty" class="empty" hidden></p>
+</main>
+
+<!-- Player -->
+<div id="player" class="player" role="dialog" aria-modal="true" aria-label="Video player" hidden>
+  <video id="video" playsinline preload="auto"></video>
+
+  <div class="p-top">
+    <button class="icon-btn" id="closeBtn" type="button" aria-label="Back to library (Esc)">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+    </button>
+    <div class="p-title">
+      <strong id="pDate"></strong>
+      <span id="pMeta"></span>
+    </div>
+  </div>
+
+  <div id="pToast" class="p-toast" aria-hidden="true"></div>
+  <div id="pError" class="p-error" hidden>
+    <p><strong>This video won't play in the browser.</strong></p>
+    <p id="pErrorMsg">It may use a format (like HEVC) your browser can't decode. Try Microsoft Edge, or install the “HEVC Video Extensions” from the Microsoft Store.</p>
+    <button class="btn" id="nextErrBtn" type="button">Try the next one</button>
+  </div>
+  <button class="p-bigplay" id="bigPlay" type="button" aria-label="Play">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" fill="currentColor" stroke="none"/></svg>
+  </button>
+
+  <div class="p-bar">
+    <div class="seek">
+      <span id="tCur" class="time">0:00</span>
+      <div class="track" id="track">
+        <div class="buffered" id="bufBar"></div>
+        <input id="seek" type="range" min="0" max="1000" value="0" step="1" aria-label="Seek">
+      </div>
+      <span id="tDur" class="time">0:00</span>
+    </div>
+
+    <div class="row">
+      <div class="grp left">
+        <button class="icon-btn" id="muteBtn" type="button" aria-label="Mute (M)">
+          <svg id="icVol" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4zM15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg>
+        </button>
+        <input id="vol" class="vol" type="range" min="0" max="1" step="0.05" value="1" aria-label="Volume">
+      </div>
+
+      <div class="grp center">
+        <button class="icon-btn" id="prevBtn" type="button" aria-label="Previous video (P)">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5v14M19 5.5v13L9 12z"/></svg>
+        </button>
+        <button class="skip-btn" id="backBtn" type="button" aria-label="Back (J)">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5"/></svg>
+          <b class="skip-n">10</b>
+        </button>
+        <button class="play-btn" id="playBtn" type="button" aria-label="Play (Space)">
+          <svg id="icPlay" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" fill="currentColor" stroke="none"/></svg>
+          <svg id="icPause" viewBox="0 0 24 24" aria-hidden="true" hidden><path d="M8 5v14M16 5v14" stroke-width="3.2"/></svg>
+        </button>
+        <button class="skip-btn" id="fwdBtn" type="button" aria-label="Forward (L)">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 1 1-3-6.7L21 8M21 3v5h-5"/></svg>
+          <b class="skip-n">10</b>
+        </button>
+        <button class="icon-btn" id="nextBtn" type="button" aria-label="Next video (N)">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 5v14M5 5.5v13L15 12z"/></svg>
+        </button>
+      </div>
+
+      <div class="grp right">
+        <div class="seg" role="group" aria-label="Skip amount">
+          <button type="button" data-skip="5">5s</button>
+          <button type="button" data-skip="10" aria-pressed="true">10s</button>
+          <button type="button" data-skip="30">30s</button>
+          <button type="button" data-skip="60">1m</button>
+        </div>
+        <button class="chip" id="favBtn" type="button" aria-pressed="false" aria-label="Favourite (H)">♥</button>
+        <button class="chip" id="fitBtn" type="button" aria-pressed="false">Fit</button>
+        <button class="chip" id="speedBtn" type="button" aria-label="Playback speed (S)">1×</button>
+        <button class="chip" id="autoBtn" type="button" aria-pressed="true" aria-label="Autoplay next video">Auto-next</button>
+        <button class="icon-btn" id="fsBtn" type="button" aria-label="Full screen (F)">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3H3v5M16 3h5v5M8 21H3v-5M16 21h5v-5"/></svg>
+        </button>
+      </div>
+    </div>
+    <p class="hint">Space play · J / L skip · ← → 5s · N / P next / previous · F full screen · Esc back</p>
+  </div>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>

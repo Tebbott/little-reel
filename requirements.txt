@@ -1,0 +1,4 @@
+opencv-python-headless>=4.9
+numpy
+pillow
+pillow-heif
