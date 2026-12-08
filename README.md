@@ -34,6 +34,17 @@ virtual environment first: `python3 -m venv .venv && .venv/bin/python install.py
 
 Added new media? Run **update.bat**, then restart the app.
 
+## Privacy
+
+- Your videos, photos and face data stay on your computer. The app uploads nothing, uses no accounts, analytics or
+  online AI, and answers only to your own computer unless you set up phone access.
+- Face detection and recognition run locally. The internet is used only during install, to download the tools,
+  face models and music.
+- Anyone who can use your computer account can open the app: there is no password.
+- Folders you choose that are synced by iCloud, OneDrive or Google Drive are still uploaded by those services,
+  including copies the face finder puts in them.
+- Never use `tailscale funnel` or port forwarding with this app: that would put it on the public internet.
+
 ## On your phone
 
 Keep the computer on, install [Tailscale](https://tailscale.com) on both devices with the same account, and run:

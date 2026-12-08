@@ -268,6 +268,13 @@ function streamVideo(req, res, f) {
 
 const server = http.createServer((req, res) => {
   const url = new URL(req.url, 'http://x');
+  // Only answer to addresses that mean "this computer". Stops a website from pointing its own
+  // domain at us (DNS rebinding) to read the videos. IP addresses and Tailscale names are safe.
+  const name = (req.headers.host || '').replace(/:\d+$/, '').replace(/^\[|\]$/g, '');
+  if (!(name === 'localhost' || require('net').isIP(name) || name.endsWith('.ts.net'))) return send(res, 403, 'Forbidden');
+  // nothing in the page may load from, or send to, anywhere else
+  res.setHeader('Content-Security-Policy', "default-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'");
+  res.setHeader('Referrer-Policy', 'no-referrer');
   const p = decodeURIComponent(url.pathname);
 
   // stop other websites open in the browser from changing anything
