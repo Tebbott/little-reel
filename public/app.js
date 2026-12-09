@@ -467,7 +467,7 @@
     renderPhotos();
   }
   function renderPhotos() {
-    shownPhotos = allPhotos.filter((p) => photoFilter === 'all' || p[photoFilter]);
+    shownPhotos = allPhotos.filter((p) => photoFilter === 'all' || p[photoFilter]).sort((a, b) => b.dated - a.dated); // undated in one group, last
     const sections = [];
     let month = null, grid;
     shownPhotos.forEach((p, i) => {
