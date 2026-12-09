@@ -24,7 +24,7 @@ REFS, SCAN = ROOT / 'cache' / 'refs.npz', ROOT / 'cache' / 'scan.json'
 PHOTO_INDEX = ROOT / 'data' / 'photos.json'
 THUMBS = ROOT / 'cache' / 'photo_thumbs'
 IMAGE_EXT, VIDEO_EXT = {'.heic', '.jpg', '.jpeg'}, {'.mov', '.mp4'}
-THRESHOLD = float(CFG.get('faceThreshold', 0.42))  # SFace's own "same person" line is 0.363
+THRESHOLD = float(CFG.get('faceThreshold', 0.45))  # SFace's own "same person" line is 0.363
 MONTH = 30.44 * 86400
 local = threading.local()
 
